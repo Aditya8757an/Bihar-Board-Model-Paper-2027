@@ -1,1 +1,1 @@
-# Bihar-Board-Model-Paper-2027
+# Bihar-Board-physics-Model-Paper-2027
