@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Model Paper 2027 - Aditya</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef2ff;margin:0}
+.header{background:#2563eb;color:#fff;padding:18px;text-align:center;position:sticky;top:0;z-index:10}
+.header h1{margin:0;font-size:22px}.header p{margin:5px 0 0;font-size:13px}
+.menu{display:flex;gap:6px;overflow-x:auto;padding:10px 10px 0;background:#eef2ff;white-space:nowrap}
+.menu button{flex-shrink:0;border:none;background:#fff;padding:12px 14px;border-radius:12px 12px 0 0;font-weight:bold;cursor:pointer}
+.menu button.active{background:#2563eb;color:#fff}
+.topbar{display:flex;justify-content:space-between;background:#fff;margin:12px 12px 0;padding:12px 15px;border-radius:12px;font-weight:bold}
+.markedBar{display:none;background:#fff;padding:10px 12px;border-radius:12px;margin:10px 12px 0;font-size:13px;font-weight:bold}
+.markedBar button{background:#f59e0b;color:#fff;border:none;padding:6px 11px;border-radius:20px;margin:3px;font-weight:bold;cursor:pointer}
+.wrap{max-width:650px;margin:auto;padding:0 12px 30px}
+.card{background:#fff;padding:18px;border-radius:15px;box-shadow:0 4px 12px #ddd;margin-top:12px}
+.qno{color:#2563eb;font-weight:bold;font-size:13px}.q{font-size:19px;font-weight:bold;margin:8px 0 15px;line-height:1.4;white-space:pre-line}
+.headBox{display:none;background:#dbeafe;border-left:4px solid #2563eb;padding:10px;border-radius:8px;font-size:14px;font-weight:bold;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;background:#f6f6f6;border:2px solid #eee;padding:13px;border-radius:12px;margin:8px 0;font-size:16px;cursor:pointer}
+.opt.correct{background:#22c55e !important;color:#fff}.opt.wrong{background:#ef4444 !important;color:#fff}
+.explain{display:none;background:#e8f5e9;padding:12px;border-radius:10px;margin-top:10px;font-size:15px}
+.next{background:#2563eb;color:#fff;border:none;padding:13px;width:100%;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:8px}
+.prev{background:#666;color:#fff;border:none;padding:12px;width:100%;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:12px}
+.saveBtn{background:#2563eb;color:#fff;border:none;padding:11px;width:100%;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+.markBtn{background:#fbbf24;color:#000;border:none;padding:11px;width:100%;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+.markBtn.marked{background:#f59e0b;color:#fff}
+.result{text-align:center;display:none}.restart{background:#25D366;color:#fff;border:none;padding:13px 20px;border-radius:12px;font-size:17px;cursor:pointer}
+.year{background:#dbeafe;color:#1e40af;padding:3px 8px;border-radius:20px;font-size:12px}
+textarea{width:100%;height:120px;padding:12px;border:2px solid #eee;border-radius:12px;font-size:16px;margin:10px 0}
+.showAns{background:#22c55e;color:#fff;border:none;padding:12px;width:100%;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer}
+.markList{text-align:left;background:#fef3c7;padding:12px;border-radius:10px;margin-top:12px;font-size:14px}
+.markList b{color:#92400e}
+</style>
+</head>
+<body>
+<div class="header"><h1>⚡ Physics (Elective) - Model Paper 2027</h1><p>Bihar Board Inter Annual Exam | Aditya Test Series</p></div>
+<div class="wrap">
+<div class="menu">
+<button id="btn1" class="active" onclick="switchTest('model')">📝 Objective (70)</button>
+<button id="btn2" onclick="switchTest('subjective')">✍️ Subjective (26)</button>
+</div>
+<div class="topbar"><span id="progress">Question 1 / 70</span><span id="score">Score: 0 ✅ | 0 ❌</span></div>
+<div id="markedBar" class="markedBar">⭐ Marked: <span id="markedChips"></span></div>
+<div id="quizBox" class="card"><div><span class="qno" id="qno">Q.1</span> <span class="year" id="year"></span></div><div class="headBox" id="headBox"></div><div class="q" id="question"></div><div id="options"></div><textarea id="ansBox" placeholder="Yahan apna answer likh ke soch... ✍️" style="display:none"></textarea><button id="showAnsBtn" class="showAns" style="display:none" onclick="showAns()">Answer Dekho 👀</button><div class="explain" id="explain"></div><button class="prev" id="prevBtn" onclick="prevQ()">⬅️ Back</button><button class="next" id="nextBtn" onclick="nextQ()">Next Question ➡️</button><button class="markBtn" id="markBtn" onclick="toggleMark()">⭐ Mark & Next</button><button class="saveBtn" onclick="saveProgress()">💾 Save</button><p id="saveMsg" style="text-align:center;color:green;font-size:13px;display:none">✅ Save Ho Gaya!</p></div>
+<div id="resultBox" class="card result"><h2>🎉 Test Khatam!</h2><p id="finalScore" style="font-size:20px;font-weight:bold"></p><p id="msg"></p><div id="markedList" class="markList" style="display:none"></div><br><button class="restart" onclick="restartTest()">🔄 Phir Se Try Karo</button></div>
+</div>
+<script>
+const modelData=[
+{q:"Two capacitors C1 and C2 are connected in series across battery V. Potential across C1 is?",y:"Q.1",o:["C1/(C1+C2) V","C2/(C1+C2) V","(C1+C2)/C1 V","C1C2/(C1+C2) V"],a:1,exp:"Series me charge same, V1 = C2/(C1+C2) V."},
+{q:"Three charges +2q, +q and -q at vertices of equilateral triangle side a. Potential energy?",y:"Q.2",o:["+1/4πɛ0 * 2q²/a","-1/4πɛ0 * q²/a","-1/4πɛ0 * 3q²/a","Zero"],a:1,exp:"U = k[2q²/a -2q²/a -q²/a] = -k q²/a."},
+{q:"Current 0.8A flows. Number of electrons per second? (e=1.6×10⁻¹⁹ C)",y:"Q.3",o:["8×10¹⁸","1.6×10¹⁹","2.5×10¹⁸","5×10¹⁸"],a:3,exp:"n = I/e = 0.8/1.6×10⁻¹⁹ = 5×10¹⁸."},
+{q:"Infinite plane sheet charge +σ, distance doubled, electric field?",y:"Q.4",o:["Becomes half","Becomes one-fourth","Becomes double","Remains unchanged"],a:3,exp:"Plane sheet me E = σ/2ɛ0, distance se independent."},
+{q:"Geometrical length of bar magnet 12cm. Magnetic length approx?",y:"Q.5",o:["12 cm","6 cm","10 cm","14 cm"],a:2,exp:"Magnetic length = 0.84 × geometrical = ~10 cm."},
+{q:"Energy stored in inductor L carrying current I?",y:"Q.6",o:["LI²","1/2 LI²","1/2 L²I","I²/2L"],a:1,exp:"U = 1/2 LI²."},
+{q:"Two charges force F1 in air, dielectric K>1 placed, force F2. Relation?",y:"Q.7",o:["F2 > F1","F1 > F2","F1 = F2","F2 = 0"],a:1,exp:"Dielectric me force kam ho jati hai, F2 = F1/K."},
+{q:"E amplitude of EM wave 300 V/m, B amplitude?",y:"Q.8",o:["10⁻¹⁰ T","10⁻⁸ T","10⁻⁶ T","10⁻⁴ T"],a:2,exp:"B = E/c = 300/3×10⁸ = 10⁻⁶ T."},
+{q:"Displacement current is associated with?",y:"Q.9",o:["Only actual motion of free electrons","Time-varying electric field","Constant magnetic field only","None of these"],a:1,exp:"Changing electric field se displacement current."},
+{q:"Peak value of AC voltage 311V. RMS value approx?",y:"Q.10",o:["110 V","440 V","311 V","220 V"],a:3,exp:"Vrms = 311/√2 = 220 V."},
+{q:"Two identical spheres +6μC and -2μC at distance r, touched and placed again at r. Ratio final/initial force?",y:"Q.11",o:["1/2","1/4","3","1/3"],a:3,exp:"Final charge each 2μC, ratio = 4/12 = 1/3."},
+{q:"Specific resistance of conductor increases with?",y:"Q.12",o:["Decrease of cross-sectional area","Increase of cross-sectional area","Increase of temperature","Decrease of length"],a:2,exp:"Temperature badhne pe resistivity badhti hai."},
+{q:"Electron accelerated through V attains speed u. If V to 4V, speed?",y:"Q.13",o:["u/2","u","2u","4u"],a:2,exp:"v ∝ √V, √4 = 2."},
+{q:"When is series combination of cells more suitable?",y:"Q.14",o:["External >> Internal","External << Internal","External = Internal","None of these"],a:0,exp:"External bada ho toh series sahi hai."},
+{q:"Four identical resistors R, first series then parallel. Ratio of equivalent?",y:"Q.15",o:["1:4","4:1","1:16","16:1"],a:3,exp:"Series 4R, Parallel R/4, ratio 16:1."},
+{q:"Domain is made up of which material?",y:"Q.16",o:["Ferromagnetic","Paramagnetic","Diamagnetic","All of these"],a:0,exp:"Ferromagnetic me domain hote hai."},
+{q:"Galvanometer converted to ammeter by low resistance in parallel. Range?",y:"Q.17",o:["Increases","Decreases","Remains unchanged","Becomes zero"],a:0,exp:"Shunt lagane se range badh jati hai."},
+{q:"Dimensional formula of magnetic field B?",y:"Q.18",o:["[MLT⁻²A⁻¹]","[ML⁰T⁻²A⁻¹]","[MLT⁻¹A⁻¹]","[M¹T²A]"],a:0,exp:"B = F/IL, [MLT⁻²A⁻¹]."},
+{q:"Circular coil current I doubled, radius halved, B at centre?",y:"Q.19",o:["Double","Four-times","Half","Unchanged"],a:1,exp:"B ∝ I/r, 2/(1/2)=4 guna."},
+{q:"Which is electromagnetic wave?",y:"Q.20",o:["Alpha rays","Beta rays","Gamma rays","All of these"],a:2,exp:"Gamma rays EM wave hai."},
+{q:"Two coherent waves amplitude A, resultant √2 A, phase difference?",y:"Q.21",o:["0","π/4","π","π/2"],a:3,exp:"R² = A²+A²+2A²cosφ = 2A², cosφ=0, φ=π/2."},
+{q:"Snell's law is related to?",y:"Q.22",o:["Diffraction","Interference","Reflection","Refraction"],a:3,exp:"Snell ka niyam apvartan ka hai."},
+{q:"Critical angle 45°, refractive index?",y:"Q.23",o:["√2","1/√2","2","2/√2"],a:0,exp:"μ = 1/sin45 = √2."},
+{q:"Frequency 4 times, amplitude 3 times, intensity?",y:"Q.24",o:["4 times","3 times","12 times","9 times"],a:3,exp:"I ∝ A², 3²=9 guna."},
+{q:"Which cannot be polarized?",y:"Q.25",o:["Radio waves","Infrared rays","Sound waves","Ultraviolet rays"],a:2,exp:"Sound longitudinal hai, polarize nahi hoti."},
+{q:"Light travels distance d in medium μ. Optical path?",y:"Q.26",o:["d/μ","μ/d","d","μd"],a:3,exp:"Optical path = μ × d."},
+{q:"Bohr model, angular momentum in nth orbit?",y:"Q.27",o:["L = n h/2π","L = n² h/2π","L = n h","L = h/2πn"],a:0,exp:"L = nh/2π."},
+{q:"Decay constant λ=0.231/day, half-life approx?",y:"Q.28",o:["1 day","2 day","3 day","4 day"],a:2,exp:"T1/2 = 0.693/0.231 = 3 days."},
+{q:"Nuclear force is?",y:"Q.29",o:["Short-ranged","Non-gravitational and very strong","Non-electric and charge independent","All of these"],a:3,exp:"Sabhi sahi hai."},
+{q:"Forbidden gaps 0, 0.7, 1.1, 6 eV. Conduction most difficult?",y:"Q.30",o:["P","Q","R","S"],a:3,exp:"Sabse bada gap S (6eV) - insulator."},
+{q:"Recovering original signal from modulated signal?",y:"Q.31",o:["Modulation","Demodulation","Amplification","Attenuation"],a:1,exp:"Demodulation kehte hai."},
+{q:"Earth radius 6400km, 125m antenna, max line-of-sight distance?",y:"Q.32",o:["20 km","30 km","40 km","80 km"],a:2,exp:"d = √(2Rh) = 40 km."},
+{q:"Thin spherical shell R charge Q, at r=R/2, E and V? (k=1/4πɛ0)",y:"Q.33",o:["E=0, V=0","E=kQ/R², V=kQ/R","E=0, V=kQ/R","E=kQ/R², V=0"],a:2,exp:"Andar E=0, V andar har jagah kQ/R."},
+{q:"Dielectric K=2 in half area of capacitor C0, rest air. New capacitance?",y:"Q.34",o:["C0","2 C0","C0/2","3/2 C0"],a:3,exp:"C = (C0/2)+(K C0/2)= 3C0/2."},
+{q:"Charged particle moves A to B on same equipotential surface. Must be true?",y:"Q.35",o:["Potential energy must be zero","Work done by electrostatic force is zero","Electric field is tangential","All of these"],a:1,exp:"Same potential pe work zero."},
+{q:"Dipole p parallel to E, rotated by θ. Work done?",y:"Q.36",o:["pE cosθ","pE sinθ","pE(1-cosθ)","pE(1+cosθ)"],a:2,exp:"W = pE(1-cosθ)."},
+{q:"De Broglie wavelength of electron accelerated through 25V approx?",y:"Q.37",o:["0.0245 nm","0.245 nm","2.45 nm","24.5 nm"],a:1,exp:"λ = 1.227/√25 = 0.245 nm."},
+{q:"Energy of electron in 2nd Bohr orbit of hydrogen?",y:"Q.38",o:["-13.6 eV","-6.8 eV","-3.4 eV","-1.51 eV"],a:2,exp:"En = -13.6/n² = -3.4 eV."},
+{q:"X V-I straight line through origin, Y curved. Which obeys Ohm's law?",y:"Q.39",o:["Both obey","X obeys, Y does not","Y obeys, X does not","Neither obeys"],a:1,exp:"Seedhi rekha wala hi Ohm ka palan karta hai."},
+{q:"Law giving direction of induced current, based on energy conservation?",y:"Q.40",o:["Ampere's law","Faraday's law","Lenz's law","Coulomb's law"],a:2,exp:"Lenz ka niyam."},
+{q:"SI unit of magnetic susceptibility?",y:"Q.41",o:["Tesla","Henry","Weber","No unit"],a:3,exp:"Susceptibility ki koi unit nahi."},
+{q:"At magnetic equator, angle of dip?",y:"Q.42",o:["0°","30°","45°","90°"],a:0,exp:"Equator pe dip 0°."},
+{q:"Resistivity ρ and conductivity σ, relation?",y:"Q.43",o:["ρσ = 1","ρσ = 0","ρ/σ = 1","σ = √ρ"],a:0,exp:"σ = 1/ρ."},
+{q:"Wire resistance R cut into 5 equal parts, all parallel. Equivalent?",y:"Q.44",o:["5R","R/5","R/25","R/10"],a:2,exp:"Har tukda R/5, 5 parallel me R/25."},
+{q:"Current 3A for 2 min, cell does 2160J work, emf?",y:"Q.45",o:["3 V","6 V","9 V","12 V"],a:1,exp:"E = W/It = 2160/(3×120)=6V."},
+{q:"Photon wavelength λ, energy?",y:"Q.46",o:["hλ","h/λ","hc/λ","hλ/c"],a:2,exp:"E = hc/λ."},
+{q:"Stopping potential vs frequency graph, slope?",y:"Q.47",o:["h","e/h","h/e","he"],a:2,exp:"Slope = h/e."},
+{q:"Two nuclei same mass number A, different Z called?",y:"Q.48",o:["Isobars","Isotopes","Isotones","Isomers"],a:0,exp:"Isobars kehte hai."},
+{q:"He-4 nucleus mp=1.0073u, mn=1.0087u, mass 4.0015u, binding energy?",y:"Q.49",o:["7.1 MeV","14.2 MeV","28.4 MeV","56.8 MeV"],a:2,exp:"Δm=0.0305u ×931.5=28.4 MeV."},
+{q:"Rayleigh scattering, wavelength doubled, scattered intensity?",y:"Q.50",o:["Twice","Half","One-fourth","One-sixteenth"],a:3,exp:"I ∝ 1/λ⁴, 1/16 ho jayegi."},
+{q:"Spectacles +2.5D, which defect?",y:"Q.51",o:["Hypermetropia","Myopia","Colour blindness","Night blindness"],a:0,exp:"Door-drishti dosh - convex lens."},
+{q:"Coin in water appears raised due to?",y:"Q.52",o:["Refraction","Reflection","Diffraction","Interference"],a:0,exp:"Apvartan ke karan."},
+{q:"Young's double slit, wavelength doubled, fringe width?",y:"Q.53",o:["Half","Double","Four times","Unchanged"],a:1,exp:"β ∝ λ, double ho jayegi."},
+{q:"Polarising angle ip, refractive index μ?",y:"Q.54",o:["μ = cos ip","μ = sin ip","μ = tan ip","μ = cosec ip"],a:2,exp:"Brewster law μ = tan ip."},
+{q:"Two convex lenses 20cm and 30cm in contact, focal length?",y:"Q.55",o:["12 cm","15 cm","50 cm","25 cm"],a:0,exp:"1/F=1/20+1/30=1/12."},
+{q:"R resistance, C capacitance, unit of RC?",y:"Q.56",o:["Ampere","Second","Watt","Unitless"],a:1,exp:"RC = time constant, second."},
+{q:"AC frequency increased, capacitive reactance Xc?",y:"Q.57",o:["Increases","Decreases","Remains constant","First increases then decreases"],a:1,exp:"Xc = 1/2πfC, ghat jayega."},
+{q:"Rod 0.8m moves 5m/s perpendicular to B 0.25T, induced emf?",y:"Q.58",o:["0.5 V","4 V","2 V","1 V"],a:3,exp:"e = Blv = 0.25×0.8×5 = 1V."},
+{q:"EM waves produced by?",y:"Q.59",o:["Accelerated charge","Charges at constant speed","Static charges","Constant E and B fields"],a:0,exp:"Twarit aavesh se EM tarang."},
+{q:"EM wave air to glass, which does not change?",y:"Q.60",o:["Speed","Intensity","Wavelength","Frequency"],a:3,exp:"Frequency same rehti hai."},
+{q:"At midpoint of dipole +q and -q, correct statement?",y:"Q.61",o:["Both V and E zero","E zero, V non-zero","V zero, E non-zero","Both infinite"],a:2,exp:"V=0, E zero nahi."},
+{q:"Magnetic susceptibility negative for?",y:"Q.62",o:["Only diamagnetic","Only paramagnetic","Only ferromagnetic","Para and ferro"],a:0,exp:"Diamagnetic me negative hoti hai."},
+{q:"Series LCR, average power?",y:"Q.63",o:["P=Vrms Irms cosφ","P=Vrms Irms sinφ","P=Vrms Irms tanφ","P=Vrms²/ Irms cosφ"],a:0,exp:"P = Vrms Irms cosφ."},
+{q:"Dimensional formula of magnetic flux?",y:"Q.64",o:["[ML²T⁻²A]","[MLT⁻²A⁻¹]","[M²L²T⁻¹A⁻¹]","[ML²T⁻²A⁻¹]"],a:3,exp:"φ = BA, [ML²T⁻²A⁻¹]."},
+{q:"Main role of diode in rectifier?",y:"Q.65",o:["Control direction of current","Amplify current","Increase frequency","Increase power"],a:0,exp:"Disha niyantrit karta hai."},
+{q:"Transistor β=80, base current 50μA, collector current?",y:"Q.66",o:["2 mA","4 mA","6 mA","8 mA"],a:1,exp:"Ic = β Ib = 80×50μA = 4mA."},
+{q:"A,B to AND gate, then NOT gate. Final output equivalent to?",y:"Q.67",o:["OR gate","NAND gate","NOR gate","NOT gate"],a:1,exp:"AND + NOT = NAND."},
+{q:"Binary addition (1011)₂ + (1101)₂ = ?",y:"Q.68",o:["(11100)₂","(10010)₂","(10110)₂","(11000)₂"],a:3,exp:"11+13=24 = (11000)₂."},
+{q:"Message ωm on carrier ωc, AM wave frequency?",y:"Q.69",o:["ωm","ωc","(ωc+ωm)/2","(ωc-ωm)/2"],a:1,exp:"AM ki frequency carrier jaisi hi."},
+{q:"Boolean Y = A B̄ + Ā B, Y=1 when?",y:"Q.70",o:["A=0, B=0","A=1, B=1","A and B different","Both A and B"],a:2,exp:"XOR gate - alag hone pe 1."}
+];
+const subjData=[
+{h:"✍️ Q.1 - SHORT (2 Marks)\nNimnalikhit me se kin hi 10 ke uttar dijiye. 10x2=20",q:"(1) Ek bindu aavesh q, bhuja b wale ghan ke ek kone par sthit hai. Chhayankit satah se guzarne wala vidyut flux gyat kijiye.",ans:"Flux = q/8ɛ0. Kyonki bindu aavesh 8 ghano me bat jata hai, ek ghan se q/8ɛ0."},
+{q:"(2) Do dhanyatmak bindu aavesh 4.0×10⁻⁸ C aur 1.0×10⁻⁸ C, 30cm door hai. Unko milane wali rekha par wo bindu jahan parinami vidyut kshetra shunya ho.",ans:"Chhote aavesh se 10cm door. x/(30-x) = √(4/1)=2, x=10cm."},
+{q:"(3) Aavritti modulation ko samjhaiye.",ans:"Jab carrier ki aavritti ko sandesh signal ke anusar badla jata hai, toh FM kehte hai."},
+{q:"(4) AM tarang me max aur min amplitude 18V aur 6V hai. Modulation index gyat kijiye.",ans:"μ = (18-6)/(18+6) = 12/24 = 0.5."},
+{q:"(5) Transistor ke dhara labh α aur β kya darshate hai? Unke beech sambandh likhiye.",ans:"α = Ic/Ie, β = Ic/Ib, β = α/(1-α)."},
+{q:"(6) NAND gate ko sarvatrik gate kyu kehte hai?",ans:"Kyonki NAND se AND, OR, NOT teeno gate banaye ja sakte hai."},
+{q:"(7) Dashamlav sankhya 47 ko dwiaadhari sankhya me badliye.",ans:"47 = (101111)₂."},
+{q:"(8) Kisi nabhik ki dravyaman kshati 0.204u hai. Bandhan urja gyat kijiye. (1u=931.5 MeV/c²)",ans:"E = 0.204×931.5 = 190 MeV."},
+{q:"(9) Hydrogen ke pehle do urja staron me antar 10.2eV hai. Hydrogen-sadrish aayan me ye antar 40.8eV hai. Aayan ki parmanu sankhya gyat kijiye.",ans:"E ∝ Z², 40.8/10.2=4=Z², Z=2."},
+{q:"(10) Chitra me dikhaye gaye binduon P aur Q ke beech vibhavantar gyat kijiye.",ans:"Paripath ke niyam se Vp - Vq = IR - E. Diye gaye chitra ke anusar maan rakhe."},
+{h:"✍️ Q.2 - SHORT (2 Marks) - Continued",q:"(11) Anvahan veg kya hai? Iska vyanzak likhiye.",ans:"Electron ka ausat veg hi drift velocity hai. vd = eEτ/m."},
+{q:"(12) Sookshmadarshi ki aavardhan kshamata kis sthiti me adhik hogi?",ans:"Jab antim pratibimb spasht drishti ki nyunatam doori (25cm) par banta hai."},
+{q:"(13) Samtal dhruvit prakash aur adhruvit prakash me do antar likhiye.",ans:"1) Dhruvit me kampan ek tal me, adhruvit me sabhi tal me. 2) Dhruvit ko tourmaline se pehchana ja sakta hai."},
+{q:"(14) Anyaonya preran gunank ko paribhashit kijiye aur iska vimeeya sutra likhiye.",ans:"M = φ2/I1, Vimeeya sutra [ML²T⁻²A⁻²]."},
+{q:"(15) Pratyavarti dhara paripath me pratibadha kya hai? Shreni LCR ke liye iska vyanzak likhiye.",ans:"Z = √(R²+(XL-Xc)²)."},
+{q:"(16) Uchchayi transformer aur apchayi transformer me antar likhiye.",ans:"Step-up voltage badhata hai, Step-down voltage ghatata hai."},
+{q:"(17) 20cm focal doori wala uttal lens vastu se do guna aakar ka vastavik pratibimb banata hai. Vastu aur pratibimb ki dooriyan gyat kijiye.",ans:"m=-2, u=-30cm, v=60cm."},
+{q:"(18) Kala-sambaddh prakash srot kya hote hai?",ans:"Jin sroton se nikalne wali tarango me kalantar sthir rehta hai."},
+{q:"(19) Kisi dhatu ka karya fal 3.0eV hai. Yadi 2.0eV urja wale do photon ek saath aapaptit hote hai, toh kya photoelectron utsarjit honge? Karan sahit spasht kijiye.",ans:"Nahi, kyonki ek photon ki urja karya fal se kam hai. Do photon ki urja judi nahi jaati."},
+{q:"(20) Ek kundali se sambaddh chumbakiya flux Φ1 se Φ2 tak Δt samay me saman dar se badalta hai. Yadi kundali ka pratirodh R hai, toh prerit dhara ka maan gyat kijiye.",ans:"I = (Φ2-Φ1)/(R Δt)."},
+{h:"✍️ Q.3 - LONG (5 Marks)\nNimnalikhit me se kin hi 3 ke uttar dijiye. 3x5=15",q:"(21) Transformer ki banavat, kriya tatha upyogon ko samjhaiye.",ans:"Banavat - Lohe ki core par do kundaliyan (Primary/Secondary). Kriya - Anyaonya preran par. Upyog - Voltage badhane/ghatane me, Power transmission me."},
+{q:"(22) Varn-vikshepan kshamata kya hai? Do patle prism dwara varn-vikshepan rahit vichalan prapt karne ke liye aavashyak shartein nikaliye.",ans:"Dispersive power ω = (μv-μr)/(μy-1). Shart - A1 ω1 = A2 ω2 aur vichalan vipreet disha me."},
+{q:"(23) Gauss ka prameya likhiye. Iski sahayata se saman roop se aaveshit patle goliya kosha ke karan kosha ke bahar tatha bheetar vidyut kshetra ka vyanzak prapt kijiye. Kendra se doori r ke saath E ke parivartan ka aalekh khinchiye.",ans:"Gauss - ∮E.ds = q/ɛ0. Bahar E=kQ/r², Andar E=0. Graph - Andar 0, bahar 1/r² se ghat-ta hai."},
+{q:"(24) Tarang siddhant ke aadhar par prakash ke paravartan niyamon ko sthapit kijiye.",ans:"Huygens siddhant se - Aapatan kon = Paravartan kon, Aapatit kiran, paravartit kiran aur abhilamb ek hi tal me."},
+{q:"(25) Ek transistor ko dolitra ke roop me kriya ka sachitra varnan kijiye.",ans:"Transistor + Tank circuit + Feedback se dolan paida hota hai. Barkhausen shart Av β =1."},
+{q:"(26) Chumbakiya dwidhruv aaghurn kya hai? Eksam chumbakiya kshetra me sthit chumbakiya dwidhruv par lagne wale bal ke aaghurn ka sutra vyutpann kijiye.",ans:"M = m×2l. Torque τ = MB sinθ, vector τ = M × B."}
+];
+let current='model', idx=0, correct=0, wrong=0, answered=false;
+let userAns={};
+let marked={};
+function getData(){return current=='model'?modelData:subjData;}
+function switchTest(t){
+current=t; idx=0; correct=0; wrong=0;
+document.getElementById('btn1').classList.toggle('active',t=='model');
+document.getElementById('btn2').classList.toggle('active',t=='subjective');
+document.getElementById('resultBox').style.display='none';
+document.getElementById('quizBox').style.display='block';
+loadQ();
+}
+function updateMarkBtn(){
+let key=current+"_"+idx;
+let b=document.getElementById("markBtn");
+if(marked[key]){b.innerText="⭐ Marked - Tap to Unmark & Next";b.classList.add("marked");}
+else{b.innerText="⭐ Mark & Next";b.classList.remove("marked");}
+}
+function toggleMark(){
+let key=current+"_"+idx;
+if(marked[key]){delete marked[key];}else{marked[key]=true;}
+updateMarkBtn();
+renderMarkedBar();
+setTimeout(()=>{nextQ();},200);
+}
+function renderMarkedBar(){
+let bar=document.getElementById("markedBar");
+let chips=document.getElementById("markedChips");
+let keys=Object.keys(marked).filter(k=>k.startsWith(current+"_")).sort((a,b)=>parseInt(a.split("_")[1])-parseInt(b.split("_")[1]));
+if(keys.length===0){bar.style.display="none";return;}
+bar.style.display="block";
+chips.innerHTML=keys.map(k=>{
+let n=parseInt(k.split("_")[1]);
+return '<button onclick="goToQ('+n+')">'+(n+1)+'</button>';
+}).join("");
+}
+function goToQ(n){idx=n;loadQ();}
+function loadQ(){
+let data=getData();
+answered=false;
+document.getElementById("nextBtn").style.display="none";
+document.getElementById("explain").style.display="none";
+document.getElementById("saveMsg").style.display="none";
+document.getElementById("progress").innerText="Question "+(idx+1)+" / "+data.length;
+if(current=='model'){
+document.getElementById("score").innerText="Score: "+correct+" ✅ | "+wrong+" ❌";
+document.getElementById("ansBox").style.display="none";
+document.getElementById("showAnsBtn").style.display="none";
+}else{
+document.getElementById("score").innerText="Subjective - Likh ke practice karo";
+document.getElementById("ansBox").style.display="block";
+document.getElementById("ansBox").value="";
+document.getElementById("showAnsBtn").style.display="block";
+document.getElementById("showAnsBtn").innerText="Answer Dekho 👀";
+}
+let hb=document.getElementById("headBox");
+if(data[idx].h){hb.style.display="block";hb.innerText=data[idx].h;}else{hb.style.display="none";}
+document.getElementById("qno").innerText="Q."+(idx+1);
+document.getElementById("year").innerText=current=='model'?"["+data[idx].y+"]":"[Subjective]";
+document.getElementById("question").innerText=data[idx].q;
+let box=document.getElementById("options");
+box.innerHTML="";
+if(current=='model'){
+data[idx].o.forEach((opt,i)=>{
+let b=document.createElement("button");
+b.className="opt";
+b.innerText="("+["A","B","C","D"][i]+")  "+opt;
+b.onclick=()=>check(b,i);
+box.appendChild(b);
+});
+let key=current+"_"+idx;
+if(userAns[key]!==undefined){
+let all=document.querySelectorAll(".opt");
+let sel=userAns[key];
+answered=true;
+if(sel===data[idx].a){all[sel].classList.add("correct");}
+else{all[sel].classList.add("wrong");all[data[idx].a].classList.add("correct");}
+let ex=document.getElementById("explain");
+ex.style.display="block";
+ex.innerHTML="<b>✅ सही उत्तर: ("+["A","B","C","D"][data[idx].a]+") "+data[idx].o[data[idx].a]+"</b><br>"+data[idx].exp;
+document.getElementById("nextBtn").style.display="block";
+if(idx===data.length-1){document.getElementById("nextBtn").innerText="Result Dekho 🏆";}
+}
+}
+document.getElementById("prevBtn").style.display=idx===0?"none":"block";
+updateMarkBtn();
+renderMarkedBar();
+}
+function showAns(){
+let data=getData();
+let ex=document.getElementById("explain");
+ex.style.display="block";
+ex.innerHTML="<b>✅ Model Answer:</b><br>"+data[idx].ans;
+document.getElementById("nextBtn").style.display="block";
+document.getElementById("nextBtn").innerText=idx===data.length-1?"Result Dekho 🏆":"Next Question ➡️";
+}
+function check(btn,i){
+if(answered) return;
+answered=true;
+userAns[current+"_"+idx]=i;
+let data=getData();
+let all=document.querySelectorAll(".opt");
+if(i===data[idx].a){btn.classList.add("correct");correct++;}
+else{btn.classList.add("wrong");all[data[idx].a].classList.add("correct");wrong++;}
+document.getElementById("score").innerText="Score: "+correct+" ✅ | "+wrong+" ❌";
+let ex=document.getElementById("explain");
+ex.style.display="block";
+ex.innerHTML="<b>✅ सही उत्तर: ("+["A","B","C","D"][data[idx].a]+") "+data[idx].o[data[idx].a]+"</b><br>"+data[idx].exp;
+document.getElementById("nextBtn").style.display="block";
+if(idx===data.length-1){document.getElementById("nextBtn").innerText="Result Dekho 🏆";}
+}
+function nextQ(){
+let data=getData();
+if(idx<data.length-1){idx++;loadQ();}
+else{
+document.getElementById("quizBox").style.display="none";
+let r=document.getElementById("resultBox");
+r.style.display="block";
+localStorage.removeItem("physics_save");
+if(current=='model'){
+document.getElementById("finalScore").innerText="Tera Score: "+correct+" / "+data.length;
+let per=Math.round(correct/data.length*100);
+document.getElementById("msg").innerText=per>=80?"🔥 Ekdum Topper!":"👍 Badhiya! Thoda aur revision kar le!";
+}else{
+document.getElementById("finalScore").innerText="Subjective Khatam! ✍️";
+document.getElementById("msg").innerText="Saare 26 Subjective dekh liye! Ab likh ke practice kar le!";
+}
+let mBox=document.getElementById("markedList");
+let keys=Object.keys(marked).filter(k=>k.startsWith(current+"_"));
+if(keys.length>0){
+mBox.style.display="block";
+mBox.innerHTML="<b>⭐ Marked & Review ("+keys.length+"):</b><br>"+keys.map(k=>{
+let n=parseInt(k.split("_")[1])+1;
+return "Q."+n+" - "+getData()[n-1].q.substring(0,60)+"...";
+}).join("<br>");
+}else{mBox.style.display="none";}
+}
+}
+function prevQ(){if(idx>0){idx--;loadQ();}}
+function saveProgress(){
+localStorage.setItem("physics_save",JSON.stringify({current:current,idx:idx,correct:correct,wrong:wrong,userAns:userAns,marked:marked}));
+document.getElementById("saveMsg").style.display="block";
+}
+function loadSaved(){
+try{
+let s=JSON.parse(localStorage.getItem("physics_save"));
+if(s){
+current=s.current;idx=s.idx;correct=s.correct;wrong=s.wrong;
+userAns=s.userAns||{};marked=s.marked||{};
+document.getElementById('btn1').classList.toggle('active',current=='model');
+document.getElementById('btn2').classList.toggle('active',current=='subjective');
+loadQ();
+return true;
+}
+}catch(e){}
+return false;
+}
+if(!loadSaved()){loadQ();}
+function restartTest(){
+localStorage.removeItem("physics_save");
+userAns={};marked={};
+switchTest(current);
+}
+</script>
+</body>
+</html>
